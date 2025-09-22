@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-probe
+  namespace: k8s-triage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bad-probe
+  template:
+    metadata:
+      labels:
+        app: bad-probe
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.25.5
+        ports:
+        - containerPort: 80
+        # WRONG: nginx doesn't serve /healthz → probe fails → restarts
+        livenessProbe:
+          httpGet: { path: /healthz, port: 80 }
+          initialDelaySeconds: 3
+          periodSeconds: 5
+          failureThreshold: 1
